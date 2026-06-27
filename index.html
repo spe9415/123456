@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>나의 마음 전하기</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            margin: 0;
+            padding: 16px;
+            font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", Roboto, sans-serif;
+            background-color: #F4F6F8;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 12px;
+        }
+        .header h1 {
+            font-size: 1.4rem;
+            margin: 0 0 4px 0;
+            color: #1A202C;
+        }
+        .header p {
+            font-size: 0.85rem;
+            color: #718096;
+            margin: 0;
+        }
+        
+        /* 5가지 감정 카드 리스트 */
+        .card-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex-grow: 1;
+        }
+        .btn-card {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            padding: 14px 16px;
+            border: none;
+            border-radius: 16px;
+            background: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.1s;
+            text-align: left;
+        }
+        .btn-card:active {
+            transform: scale(0.98);
+        }
+        .btn-card .emoji {
+            font-size: 2.2rem;
+            margin-right: 16px;
+            min-width: 48px;
+            text-align: center;
+        }
+        .btn-card .text-group {
+            flex-grow: 1;
+        }
+        .btn-card .label {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 2px;
+            display: block;
+        }
+        .btn-card .desc {
+            font-size: 0.8rem;
+            color: #4A5568;
+        }
+
+        /* 카드별 포인트 컬러 */
+        .c1 { border-left: 8px solid #48BB78; } /* 평온 */
+        .c2 { border-left: 8px solid #ECC94B; } /* 신경쓰임 */
+        .c3 { border-left: 8px solid #ED8936; } /* 힘듦 */
+        .c4 { border-left: 8px solid #4299E1; } /* 대처 */
+        .c5 { border-left: 8px solid #F56565; } /* 긴급SOS */
+
+        /* 전체화면 모달 (확대 카드) */
+        #modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: white;
+            z-index: 1000;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 40px 24px;
+            text-align: center;
+        }
+        #modal .modal-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex-grow: 1;
+        }
+        #modal .big-emoji {
+            font-size: 6rem;
+            margin-bottom: 24px;
+            animation: pop 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+        }
+        #modal .big-text {
+            font-size: 1.8rem;
+            font-weight: 800;
+            line-height: 1.4;
+            word-break: keep-all;
+            color: #1A202C;
+        }
+        .modal-btns {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .action-btn {
+            width: 100%;
+            padding: 16px;
+            border-radius: 14px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-speak { background-color: #EDF2F7; color: #2D3748; }
+        .btn-close { background-color: #3182CE; color: white; }
+
+        @keyframes pop {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .tip {
+            font-size: 0.75rem;
+            color: #A0AEC0;
+            text-align: center;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>나의 마음 전하기 💬</h1>
+        <p>기분에 맞는 그림을 눌러 친구에게 보여주세요</p>
+    </div>
+
+    <div class="card-container">
+        <button class="btn-card c1" onclick="triggerCard('😊', '지금 소리가 딱 좋아요.<br>우리 같이 즐겁게 수업하자!')">
+            <span class="emoji">😊</span>
+            <div class="text-group">
+                <span class="label">기분이 좋아요</span>
+                <span class="desc">소리가 적당하고 마음이 편할 때</span>
+            </div>
+        </button>
+
+        <button class="btn-card c2" onclick="triggerCard('🤫', '친구야, 목소리를<br>조금만 작게 해줄 수 있어?')">
+            <span class="emoji">🤫</span>
+            <div class="text-group">
+                <span class="label">조금 시끄러워요</span>
+                <span class="desc">소리가 점점 신경 쓰이기 시작할 때</span>
+            </div>
+        </button>
+
+        <button class="btn-card c3" onclick="triggerCard('😣', '지금 소리가 너무 커서 힘들어.<br>조금만 조용히 해줘!')">
+            <span class="emoji">😣</span>
+            <div class="text-group">
+                <span class="label">너무 시끄러워요!</span>
+                <span class="desc">귀가 아프고 스트레스를 받을 때</span>
+            </div>
+        </button>
+
+        <button class="btn-card c4" onclick="triggerCard('🎧', '나 소리 때문에 힘들어서<br>잠시 귀마개를 쓰고 있을게.')">
+            <span class="emoji">🎧</span>
+            <div class="text-group">
+                <span class="label">귀마개를 할래요</span>
+                <span class="desc">스스로 소리를 차단하고 싶을 때</span>
+            </div>
+        </button>
+
+        <button class="btn-card c5" onclick="triggerCard('🙋‍♂️', '선생님, 지금 소리 때문에<br>수업하기가 너무 힘드네요.')">
+            <span class="emoji">🙋‍♂️</span>
+            <div class="text-group">
+                <span class="label">선생님, 도와주세요</span>
+                <span class="desc">도저히 혼자 해결하기 어려울 때</span>
+            </div>
+        </button>
+    </div>
+
+    <div class="tip">※ 소리가 안 날 경우 스마트폰 무음 모드를 해제해주세요</div>
+
+    <!-- 전체화면 모달 창 -->
+    <div id="modal">
+        <div class="modal-content">
+            <div id="modalEmoji" class="big-emoji"></div>
+            <div id="modalText" class="big-text"></div>
+        </div>
+        <div class="modal-btns">
+            <button class="action-btn btn-speak" onclick="speakCurrent()">🔊 소리로 다시 듣기</button>
+            <button class="action-btn btn-close" onclick="closeModal()">처음으로 돌아가기</button>
+        </div>
+    </div>
+
+    <script>
+        let currentRawText = "";
+
+        function triggerCard(emoji, textWithBr) {
+            const modal = document.getElementById('modal');
+            document.getElementById('modalEmoji').innerText = emoji;
+            document.getElementById('modalText').innerHTML = textWithBr;
+            
+            // TTS용 텍스트 변환 (<br> 태그 제거)
+            currentRawText = textWithBr.replace(/<br>/g, " ");
+
+            modal.style.display = 'flex';
+            speak(currentRawText);
+        }
+
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        function speakCurrent() {
+            speak(currentRawText);
+        }
+
+        function speak(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // 진행중인 음성 중단
+                const speech = new SpeechSynthesisUtterance(text);
+                speech.lang = 'ko-KR';
+                speech.rate = 0.9; // 지적장애 또래 및 본인이 듣기 편하도록 속도 약간 저속화
+                speech.pitch = 1.0;
+                window.speechSynthesis.speak(speech);
+            } else {
+                alert("이 브라우저는 음성 출력을 지원하지 않습니다.");
+            }
+        }
+    </script>
+</body>
+</html>
